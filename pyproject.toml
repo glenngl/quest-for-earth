@@ -10,7 +10,18 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.110",
-  "uvicorn[standard]>=0.29",
+  # opentelemetry-api 1.46.0 made get_logger()'s version/logger_provider
+  # arguments keyword-only, but fastapi 0.165.x still passes them
+  # positionally. The result is a TypeError on EVERY request
+  # (fastapi/telemetry/_asgi.py), so the app never starts. fastapi has not
+  # caught up yet; cap it until it does.
+  "opentelemetry-api<1.46",
+  # uvicorn 0.55.0 changed event-loop task scheduling enough that the
+  # authoritative game tick (an asyncio task created in the FastAPI
+  # lifespan) is sometimes starved: the shot never resolves and the
+  # websocket smoke checks time out. Measured 2 failures in 8 interleaved
+  # runs on 0.55.0 versus 0 on 0.54.0, same code and same load.
+  "uvicorn[standard]<0.55",
   "bcrypt>=4.1",
 ]
 

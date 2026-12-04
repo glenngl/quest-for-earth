@@ -100,6 +100,10 @@ jobs:
           tags: ghcr.io/${{ github.repository }}:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Forces the security-update layer to re-run on every build so the
+          # image never keeps a stale openssl (see Dockerfile).
+          build-args: |
+            CACHE_BUST=${{ github.run_number }}
 
       - name: Scan the image for vulnerabilities (HIGH/CRITICAL gate, with retry)
         uses: nick-fields/retry@v4
@@ -138,3 +142,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Same value as the scan build, so it reuses the freshly patched
+          # layer instead of an older one from the cache.
+          build-args: |
+            CACHE_BUST=${{ github.run_number }}
