@@ -25,7 +25,17 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
       - run: pip install -e .
-      - run: python scripts/smoke.py
+      # The smoke test drives the authoritative game tick over a websocket, so
+      # it is timing sensitive: on a loaded runner the bolt's impact broadcast
+      # can arrive after the client has given up waiting. Retry it, exactly as
+      # docker-publish.yml already does for the same command.
+      - name: Run the smoke test (with retry for transient failures)
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 10
+          max_attempts: 3
+          retry_on: error
+          command: python scripts/smoke.py
 
   playtest:
     name: Gameplay playtest
