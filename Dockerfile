@@ -1,5 +1,13 @@
 FROM python:3.12-slim
 
+# The slim base image lags behind security patches (Trivy gates HIGH/CRITICAL
+# on publish). Upgrade system libraries BEFORE copying app code so the layer
+# caches on the base image digest alone — a source-only change must never
+# reuse a stale apt layer (that is how OpenSSL 3.5.9 slipped past the gate).
+RUN apt-get update \
+    && apt-get -y --no-install-recommends upgrade \
+    && rm -rf /var/lib/apt/lists/*
+
 LABEL org.opencontainers.image.title="Quest for Earth"
 LABEL org.opencontainers.image.description="A browser multiplayer space-scavenger RPG: the bugs took the solar system; live off what you kill, steal or scavenge"
 LABEL org.opencontainers.image.source="https://github.com/glenngl/quest-for-earth"
@@ -12,11 +20,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
-# The slim base image lags behind security patches (Trivy gates HIGH/CRITICAL
-# on publish). Upgrade system libraries, then drop the apt lists.
-RUN apt-get update \
-    && apt-get -y --no-install-recommends upgrade \
-    && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir . \
     && useradd --create-home --shell /usr/sbin/nologin appuser \
     && mkdir -p /data \
