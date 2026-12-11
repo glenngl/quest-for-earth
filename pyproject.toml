@@ -15,7 +15,7 @@ dependencies = [
   # positionally. The result is a TypeError on EVERY request
   # (fastapi/telemetry/_asgi.py), so the app never starts. fastapi has not
   # caught up yet; cap it until it does.
-  "opentelemetry-api<1.46",
+  "opentelemetry-api<1.47",
   # uvicorn 0.55.0 changed event-loop task scheduling enough that the
   # authoritative game tick (an asyncio task created in the FastAPI
   # lifespan) is sometimes starved: the shot never resolves and the
