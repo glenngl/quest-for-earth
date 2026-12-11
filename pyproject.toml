@@ -21,7 +21,7 @@ dependencies = [
   # lifespan) is sometimes starved: the shot never resolves and the
   # websocket smoke checks time out. Measured 2 failures in 8 interleaved
   # runs on 0.55.0 versus 0 on 0.54.0, same code and same load.
-  "uvicorn[standard]<0.55",
+  "uvicorn[standard]<0.57",
   "bcrypt>=4.1",
 ]
 
